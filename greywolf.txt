@@ -1,0 +1,46 @@
+import random
+# Minimize f(x, y) = x^2 + y^2
+WOLVES = 15
+ITERATIONS = 50
+DIM = 2
+LOW, HIGH = -10, 10
+def fitness(position):
+return sum(x * x for x in position)
+wolves = [
+
+[random.uniform(LOW, HIGH) for _ in range(DIM)]
+for _ in range(WOLVES)
+]
+for iteration in range(ITERATIONS):
+ranked = sorted(wolves, key=fitness)
+alpha = ranked[0][:]
+beta = ranked[1][:]
+delta = ranked[2][:]
+a = 2 - 2 * iteration / ITERATIONS
+for i in range(WOLVES):
+new_position = []
+for d in range(DIM):
+r1, r2 = random.random(), random.random()
+A1 = 2 * a * r1 - a
+C1 = 2 * r2
+D_alpha = abs(C1 * alpha[d] - wolves[i][d])
+X1 = alpha[d] - A1 * D_alpha
+r1, r2 = random.random(), random.random()
+A2 = 2 * a * r1 - a
+C2 = 2 * r2
+D_beta = abs(C2 * beta[d] - wolves[i][d])
+X2 = beta[d] - A2 * D_beta
+r1, r2 = random.random(), random.random()
+A3 = 2 * a * r1 - a
+C3 = 2 * r2
+D_delta = abs(C3 * delta[d] - wolves[i][d])
+X3 = delta[d] - A3 * D_delta
+value = (X1 + X2 + X3) / 3
+new_position.append(max(LOW, min(HIGH, value)))
+wolves[i] = new_position
+best = min(wolves, key=fitness)
+print("Iteration:", iteration + 1,
+"Best wolf:", best,
+"Fitness:", fitness(best))
+print("\nAlpha (best) solution:", best)
+print("Minimum fitness:", fitness(best))
