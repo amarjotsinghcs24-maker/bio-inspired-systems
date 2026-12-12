@@ -1,0 +1,49 @@
+import random
+# Minimize f(x, y) = x^2 + y^2
+NUM_PARTICLES = 10
+ITERATIONS = 30
+W = 0.7 # inertia weight
+C1 = 1.5 # cognitive coefficient
+C2 = 1.5 # social coefficient
+LOW, HIGH = -10, 10
+def fitness(position):
+return sum(x * x for x in position)
+# Initialize particle positions and velocities
+particles = []
+for _ in range(NUM_PARTICLES):
+position = [random.uniform(LOW, HIGH) for _ in range(2)]
+velocity = [random.uniform(-1, 1) for _ in range(2)]
+particles.append({
+"position": position,
+"velocity": velocity,
+"pbest": position[:],
+"pbest_value": fitness(position)
+
+})
+# Find initial global best
+gbest_particle = min(particles, key=lambda p: p["pbest_value"])
+gbest = gbest_particle["pbest"][:]
+for iteration in range(ITERATIONS):
+for particle in particles:
+for d in range(2):
+r1 = random.random()
+r2 = random.random()
+particle["velocity"][d] = (
+W * particle["velocity"][d]
++ C1 * r1 * (particle["pbest"][d]
+- particle["position"][d])
++ C2 * r2 * (gbest[d]
+- particle["position"][d])
+)
+particle["position"][d] += particle["velocity"][d]
+value = fitness(particle["position"])
+if value < particle["pbest_value"]:
+particle["pbest"] = particle["position"][:]
+particle["pbest_value"] = value
+if value < fitness(gbest):
+gbest = particle["position"][:]
+print("Iteration:", iteration + 1,
+"Best position:", gbest,
+"Best fitness:", fitness(gbest))
+print("\nGlobal best position:", gbest)
+print("Minimum fitness:", fitness(gbest))
