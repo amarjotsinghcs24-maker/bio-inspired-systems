@@ -1,0 +1,47 @@
+import random
+import math
+# Minimize f(x, y) = x^2 + y^2
+NESTS = 15
+ITERATIONS = 100
+PA = 0.25
+LOW, HIGH = -10, 10
+def fitness(x):
+return sum(v * v for v in x)
+def random_nest():
+return [random.uniform(LOW, HIGH) for _ in range(2)]
+def levy_step():
+# Simple heavy-tailed step approximation
+u = random.gauss(0, 1)
+v = random.gauss(0, 1)
+return u / (abs(v) ** (1 / 1.5) + 1e-9)
+def new_solution(nest, best):
+step = levy_step()
+return [
+max(LOW, min(HIGH, nest[d] + 0.01 * step
+* (nest[d] - best[d]) + random.uniform(-0.1, 0.1)))
+for d in range(2)
+]
+# Initialize nests
+nests = [random_nest() for _ in range(NESTS)]
+best = min(nests, key=fitness)[:]
+for iteration in range(ITERATIONS):
+# Generate a new solution and compare with a random nest
+for _ in range(NESTS):
+i = random.randrange(NESTS)
+candidate = new_solution(nests[i], best)
+j = random.randrange(NESTS)
+if fitness(candidate) < fitness(nests[j]):
+nests[j] = candidate
+# Abandon a fraction of worst nests and create new ones
+nests.sort(key=fitness)
+abandon_count = max(1, int(PA * NESTS))
+for i in range(NESTS - abandon_count, NESTS):
+nests[i] = random_nest()
+current_best = min(nests, key=fitness)
+if fitness(current_best) < fitness(best):
+best = current_best[:]
+print("Iteration:", iteration + 1,
+"Best nest:", best,
+"Fitness:", fitness(best))
+print("\nBest solution:", best)
+print("Minimum fitness:", fitness(best))
