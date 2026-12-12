@@ -1,0 +1,81 @@
+import random
+# Gene Expression Algorithm (GEA)
+# Minimize f(x, y) = x^2 + y^2
+POPULATION_SIZE = 20
+NO_OF_GENES = 2 # one gene for each variable (x and y)
+GENE_LENGTH = 10 # number of bits used to encode one gene
+MUTATION_RATE = 0.02
+CROSSOVER_RATE = 0.8
+MAXIMUM_GENERATION = 50
+LOW, HIGH = -10, 10
+CHROMOSOME_LENGTH = NO_OF_GENES * GENE_LENGTH
+# Step 1: Define objective function
+def objective_function(solution):
+return sum(v * v for v in solution)
+# Step 4a: Gene expression - convert genetic sequence into solution
+def gene_expression(chromosome):
+solution = []
+for g in range(NO_OF_GENES):
+gene = chromosome[g * GENE_LENGTH:(g + 1) * GENE_LENGTH]
+integer = int(gene, 2)
+value = LOW + integer * (HIGH - LOW) / (2 ** GENE_LENGTH - 1)
+solution.append(value)
+return solution
+# Step 4b: Evaluate fitness (higher fitness = better solution)
+def fitness(chromosome):
+solution = gene_expression(chromosome)
+return 1.0 / (1.0 + objective_function(solution))
+# Step 4c: Selection - tournament selection of the best individuals
+def selection(population):
+candidates = random.sample(population, 3)
+return max(candidates, key=fitness)
+# Step 4d: Crossover - combine selected parents to generate offspring
+def crossover(parent1, parent2):
+if random.random() < CROSSOVER_RATE:
+point = random.randint(1, CHROMOSOME_LENGTH - 1)
+return (parent1[:point] + parent2[point:],
+parent2[:point] + parent1[point:])
+return parent1, parent2
+# Step 4e: Mutation - randomly modify genes in offspring
+def mutate(chromosome):
+bits = list(chromosome)
+for i in range(len(bits)):
+if random.random() < MUTATION_RATE:
+bits[i] = '1' if bits[i] == '0' else '0'
+return ''.join(bits)
+# Step 3: Generate an initial random population
+population = [
+''.join(random.choice('01') for _ in range(CHROMOSOME_LENGTH))
+for _ in range(POPULATION_SIZE)
+]
+best_chromosome = max(population, key=fitness)
+best_fitness = fitness(best_chromosome)
+# Step 4: Evolve the population
+for generation in range(MAXIMUM_GENERATION):
+new_population = [best_chromosome] # elitism: keep the best solution
+while len(new_population) < POPULATION_SIZE:
+parent1 = selection(population)
+parent2 = selection(population)
+child1, child2 = crossover(parent1, parent2)
+new_population.append(mutate(child1))
+if len(new_population) < POPULATION_SIZE:
+new_population.append(mutate(child2))
+# Step 4f: Generate the new population
+population = new_population
+# Step 4g: Update the best solution
+current_best = max(population, key=fitness)
+if fitness(current_best) > best_fitness:
+best_chromosome = current_best
+best_fitness = fitness(current_best)
+
+solution = gene_expression(best_chromosome)
+print("Generation", generation + 1,
+"Best solution:", [round(v, 4) for v in solution],
+"Fitness:", round(best_fitness, 6))
+# Step 5: Stop when the convergence condition is satisfied
+if objective_function(solution) < 0.001:
+break
+# Step 6: Display the best solution and its fitness value
+best_solution = gene_expression(best_chromosome)
+print("\nBest solution:", [round(v, 4) for v in best_solution])
+print("Best fitness:", best_fitness)
