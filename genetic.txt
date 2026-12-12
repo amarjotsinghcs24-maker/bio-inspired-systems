@@ -1,0 +1,51 @@
+import random
+POP_SIZE = 10
+CHROMOSOME_LENGTH = 8
+GENERATIONS = 50
+MUTATION_RATE = 0.02
+# A chromosome represents an 8-bit integer.
+# The objective is to maximize x^2.
+def fitness(chromosome):
+x = int(chromosome, 2)
+return x * x
+def select_parent(population):
+# Tournament selection
+candidates = random.sample(population, 3)
+return max(candidates, key=fitness)
+def crossover(parent1, parent2):
+point = random.randint(1, CHROMOSOME_LENGTH - 1)
+child1 = parent1[:point] + parent2[point:]
+child2 = parent2[:point] + parent1[point:]
+return child1, child2
+def mutate(chromosome):
+bits = list(chromosome)
+for i in range(len(bits)):
+if random.random() < MUTATION_RATE:
+bits[i] = '1' if bits[i] == '0' else '0'
+return ''.join(bits)
+# Step 1: Generate random initial population
+population = [
+''.join(random.choice('01') for _ in range(CHROMOSOME_LENGTH))
+for _ in range(POP_SIZE)
+]
+best = max(population, key=fitness)
+# Step 2: Evolve the population
+for generation in range(GENERATIONS):
+new_population = [best] # elitism: preserve best solution
+while len(new_population) < POP_SIZE:
+p1 = select_parent(population)
+p2 = select_parent(population)
+c1, c2 = crossover(p1, p2)
+new_population.append(mutate(c1))
+if len(new_population) < POP_SIZE:
+new_population.append(mutate(c2))
+
+population = new_population
+current_best = max(population, key=fitness)
+if fitness(current_best) > fitness(best):
+best = current_best
+print("Generation", generation + 1,
+"Best chromosome:", best,
+"Fitness:", fitness(best))
+print("\nBest solution:", int(best, 2))
+print("Best fitness:", fitness(best))
