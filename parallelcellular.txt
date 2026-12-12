@@ -1,0 +1,30 @@
+import numpy as np
+import time
+ROWS = 10
+COLS = 10
+GENERATIONS = 10
+# 1 represents alive; 0 represents dead
+grid = np.random.randint(0, 2, (ROWS, COLS))
+def next_generation(grid):
+# Count the eight neighbours using shifted arrays
+neighbors = np.zeros_like(grid)
+for dr in (-1, 0, 1):
+for dc in (-1, 0, 1):
+if dr == 0 and dc == 0:
+continue
+shifted = np.roll(grid, (dr, dc), axis=(0, 1))
+neighbors += shifted
+# Apply Conway's Game of Life rules simultaneously
+alive = (grid == 1)
+survive = alive & ((neighbors == 2) | (neighbors == 3))
+born = (~alive) & (neighbors == 3)
+return (survive | born).astype(int)
+print("Initial Grid:")
+print(grid)
+for generation in range(GENERATIONS):
+grid = next_generation(grid)
+print("\nGeneration", generation + 1)
+print(grid)
+time.sleep(0.2)
+print("\nFinal Grid:")
+print(grid)
